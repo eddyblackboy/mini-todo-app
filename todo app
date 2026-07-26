@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mini Todo App</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px;
+}
+
+.app {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 0 10px #ccc;
+  width: 300px;
+}
+
+h1 {
+  text-align: center;
+}
+
+.input-group {
+  display: flex;
+  margin-bottom: 15px;
+}
+
+#taskInput {
+  flex: 1;
+  padding: 8px;
+}
+
+#addBtn {
+  padding: 8px 12px;
+  background: blue;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+#addBtn:hover {
+  background: darkblue;
+}
+
+#taskList {
+  list-style: none;
+  padding: 0;
+}
+
+#taskList li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px;
+  border-bottom: 1px solid #eee;
+}
+
+.completed {
+  text-decoration: line-through;
+  color: gray;
+}
+
+  <div class="app">
+    <h1>📝 Mes Tâches</h1>
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="Ajouter une tâche...">
+      <button id="addBtn">Ajouter</button>
+    </div>
+    <ul id="taskList"></ul>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
+const taskInput = document.getElementById("taskInput");
+const addBtn = document.getElementById("addBtn");
+const taskList = document.getElementById("taskList");
+
+function loadTasks() {
+  const tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+  tasks.forEach(task => renderTask(task.text, task.completed));
+}
+
+function saveTasks() {
+  const tasks = [];
+  document.querySelectorAll("#taskList li").forEach(li => {
+    tasks.push({
+      text: li.querySelector("span").textContent,
+      completed: li.querySelector("span").classList.contains("completed")
+    });
+  });
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function renderTask(text, completed = false) {
+  const li = document.createElement("li");
+  const span = document.createElement("span");
+  span.textContent = text;
+  if (completed) span.classList.add("completed");
+
+  span.addEventListener("click", () => {
+    span.classList.toggle("completed");
+    saveTasks();
+  });
+
+  const delBtn = document.createElement("button");
+  delBtn.textContent = "❌";
+  delBtn.addEventListener("click", () => {
+    li.remove();
+    saveTasks();
+  });
+
+  li.appendChild(span);
+  li.appendChild(delBtn);
+  taskList.appendChild(li);
+}
+
+addBtn.addEventListener("click", () => {
+  if (taskInput.value.trim() !== "") {
+    renderTask(taskInput.value);
+    saveTasks();a
+    taskInput.value = "";
+  }
+});
+
+window.onload = loadTasks;
+
